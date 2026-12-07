@@ -1,0 +1,35 @@
+/* Дизайн-токены «ГеоДок» (SPEC.md 7.1): light/dark, акцент — тёмно-зелёный/бирюзовый. */
+
+:root {
+  --gd-accent: #0f766e;
+  --gd-accent-soft: #ccfbf1;
+  --gd-bg: #ffffff;
+  --gd-surface: #f8fafc;
+  --gd-text: #1f2937;
+  --gd-border: #e5e7eb;
+}
+
+.dark {
+  --gd-accent: #2dd4bf;
+  --gd-accent-soft: #134e4a;
+  --gd-bg: #0f172a;
+  --gd-surface: #1e293b;
+  --gd-text: #e2e8f0;
+  --gd-border: #334155;
+}
+
+/* Акцент через --vp-c-brand* слои, чтобы тема жила согласованно (SPEC 7.1). */
+:root {
+  --vp-c-brand-1: var(--gd-accent);
+  --vp-c-brand-2: #0d9488;
+  --vp-c-brand-3: #134e4a;
+  --vp-c-brand-soft: var(--gd-accent-soft);
+
+  --vp-c-bg: var(--gd-bg);
+  --vp-c-bg-soft: var(--gd-surface);
+  --vp-c-text-1: var(--gd-text);
+  --vp-c-border: var(--gd-border);
+
+  /* Системный стек с обязательной кириллицей; код — без веб-шрифтов (SPEC 7.2). */
+  --vp-font-family-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+}

@@ -8,6 +8,11 @@ export default defineConfig({
   // Project-page на GitHub Pages: base = '/<имя-репозитория>/' (решение S0, 2026-12-07)
   base: '/geodoc/',
 
+  head: [
+    // href синхронно с base (решение S0): VitePress не переписывает head-ссылки.
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/geodoc/favicon.svg' }],
+  ],
+
   themeConfig: {
     nav: [
       { text: 'Главная', link: '/' }
