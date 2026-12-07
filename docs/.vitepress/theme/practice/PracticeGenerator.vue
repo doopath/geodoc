@@ -1,15 +1,49 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { FAMILIES, mulberry32, dms } from './gen.js'
 
 const familySel = ref('R')
 const seedInput = ref('')
 const task = ref(null)
+const difficulty = ref({})
 
 const familyOptions = [
   { id: 'R', title: 'Случайное семейство' },
   ...FAMILIES.map((f) => ({ id: f.id, title: f.title })),
 ]
+
+const activeFam = computed(() => FAMILIES.find((f) => f.id === familySel.value) ?? null)
+
+function defaultsFor(fam) {
+  const d = {}
+  if (fam) for (const k of fam.difficulty) d[k.id] = k.def
+  return d
+}
+
+// flush: 'sync' — reset right after v-model assigns, before any other handler
+watch(familySel, () => {
+  difficulty.value = defaultsFor(activeFam.value)
+}, { flush: 'sync' })
+
+function buildOpts() {
+  const fam = activeFam.value
+  if (!fam) return null
+  const opts = {}
+  for (const k of fam.difficulty) {
+    let v = difficulty.value[k.id]
+    if (k.type === 'choice') {
+      if (!k.options.some(([val]) => val === v)) v = k.def
+    } else {
+      if (v === '' || v === null) v = k.def
+      v = Math.round(Number(v))
+      if (!Number.isInteger(v)) v = k.def
+      v = Math.min(k.max, Math.max(k.min, v))
+    }
+    opts[k.id] = v
+    difficulty.value[k.id] = v
+  }
+  return opts
+}
 
 function generate() {
   let seed
@@ -23,7 +57,8 @@ function generate() {
       ? FAMILIES[(((seed % FAMILIES.length) + FAMILIES.length) % FAMILIES.length)]
       : FAMILIES.find((f) => f.id === familySel.value)
   const rng = mulberry32(seed)
-  const data = fam.generate(rng)
+  const opts = buildOpts()
+  const data = fam.generate(rng, opts ?? {})
   const answer = fam.solve(data)
   task.value = {
     family: fam.id,
@@ -35,7 +70,11 @@ function generate() {
     answer,
   }
   seedInput.value = String(seed)
-  history.replaceState(null, '', `${location.pathname}?seed=${seed}&family=${familySel.value}`)
+  const params = new URLSearchParams()
+  params.set('seed', seed)
+  params.set('family', familySel.value)
+  if (opts) for (const [id, v] of Object.entries(opts)) params.set(id, String(v))
+  history.replaceState(null, '', `${location.pathname}?${params}`)
 }
 
 function fmtVal(cp) {
@@ -54,6 +93,20 @@ onMounted(() => {
     if (familyRaw === 'R' || FAMILIES.some((f) => f.id === familyRaw)) {
       familySel.value = familyRaw ?? 'R'
       seedInput.value = String(seed)
+      const fam = activeFam.value
+      if (fam) {
+        for (const k of fam.difficulty) {
+          const raw = params.get(k.id)
+          if (raw === null) continue
+          if (k.type === 'choice') {
+            const v = Number(raw)
+            if (k.options.some(([val]) => val === v)) difficulty.value[k.id] = v
+          } else {
+            const v = Math.round(Number(raw))
+            if (Number.isInteger(v) && v >= k.min && v <= k.max) difficulty.value[k.id] = v
+          }
+        }
+      }
       generate()
     }
   }
@@ -75,6 +128,30 @@ onMounted(() => {
       </label>
       <button class="gd-gen-btn" type="button" @click="generate">Сгенерировать задачу</button>
     </div>
+
+    <div v-if="activeFam" class="gd-gen-difficulty">
+      <p class="gd-gen-difficulty-title">Сложность — {{ activeFam.title }}</p>
+      <div class="gd-gen-controls">
+        <label v-for="k in activeFam.difficulty" :key="k.id">
+          {{ k.label }}
+          <select v-if="k.type === 'choice'" v-model.number="difficulty[k.id]">
+            <option v-for="[val, label] in k.options" :key="val" :value="val">{{ label }}</option>
+          </select>
+          <input
+            v-else
+            v-model.number="difficulty[k.id]"
+            type="number"
+            :min="k.min"
+            :max="k.max"
+            step="1"
+          />
+        </label>
+      </div>
+    </div>
+    <p v-else class="gd-gen-difficulty-note">
+      Случайное семейство — сложность выбирается генератором автоматически. Выбери конкретное
+      семейство, чтобы настроить её вручную.
+    </p>
 
     <p v-if="!task" class="gd-gen-empty">
       Выбери семейство и нажми «Сгенерировать задачу». Одинаковый seed всегда даёт одну и ту же

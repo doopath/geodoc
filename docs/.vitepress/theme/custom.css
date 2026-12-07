@@ -107,6 +107,29 @@
   filter: brightness(1.1);
 }
 
+.gd-gen-difficulty {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+
+.gd-gen-difficulty-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.gd-gen-difficulty .gd-gen-controls {
+  margin: 0;
+}
+
+.gd-gen-difficulty-note {
+  color: var(--vp-c-text-2);
+  font-size: 0.85rem;
+}
+
 .gd-gen-empty {
   color: var(--vp-c-text-2);
 }

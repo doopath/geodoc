@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """S12 DoD (SPEC.md:712–735): независимая верификация генератора задач практики.
 
-10 фиксированных seed × 5 семейств (G1–G5). Вывод JS берётся node-harness'ом
-(пишется в /tmp/opencode/gen_harness.mjs, один запуск на все комбинации).
+10 фиксированных seed × 5 семейств (G1–G5), плюс комбинации с явными настройками
+сложности (opts: n / nBase / variant / k) на отдельных seed. Вывод JS берётся
+node-harness'ом (пишется в /tmp/opencode/gen_harness.mjs, один запуск на все
+комбинации).
 Контрольные величины пересчитываются независимо на Python из парсинга
 dataTable/legend задачи — meta генератора не используется. Имена чекпойнтов
 сверяются точно (порядок и написание).
@@ -30,6 +32,19 @@ HARNESS = os.path.join(HARNESS_DIR, 'gen_harness.mjs')
 
 SEEDS = random.Random(20261207).sample(range(1, 10**6), 10)
 FAMILIES = ['G1', 'G2', 'G3', 'G4', 'G5']
+# Seeds for difficulty combos; must not collide with base/sensitivity seeds.
+_taken = set(SEEDS) | {s + 1 for s in SEEDS}
+OPTS_SEEDS = [s for s in random.Random(20261208).sample(range(1, 10**6), 12)
+              if s not in _taken][:7]
+OPTS_COMBOS = [
+    {'family': 'G1', 'seed': OPTS_SEEDS[0], 'opts': {'n': 3}},
+    {'family': 'G1', 'seed': OPTS_SEEDS[1], 'opts': {'n': 5}},
+    {'family': 'G2', 'seed': OPTS_SEEDS[2], 'opts': {'n': 10}},
+    {'family': 'G3', 'seed': OPTS_SEEDS[3], 'opts': {'n': 8}},
+    {'family': 'G4', 'seed': OPTS_SEEDS[4], 'opts': {'n': 5, 'nBase': 2}},
+    {'family': 'G5', 'seed': OPTS_SEEDS[5], 'opts': {'variant': 1, 'k': 6}},
+    {'family': 'G5', 'seed': OPTS_SEEDS[6], 'opts': {'variant': 2}},
+]
 
 HARNESS_SRC = r"""
 import { pathToFileURL } from 'node:url'
@@ -41,16 +56,17 @@ const fams = new Map(FAMILIES.map((f) => [f.id, f]))
 const req = JSON.parse(reqJson)
 
 const out = []
-for (const { family, seed } of req.combos) {
+for (const { family, seed, opts } of req.combos) {
   const fam = fams.get(family)
   if (!fam) throw new Error(`unknown family: ${family}`)
-  const d1 = fam.generate(mulberry32(seed))
-  const d2 = fam.generate(mulberry32(seed))
+  const d1 = fam.generate(mulberry32(seed), opts)
+  const d2 = fam.generate(mulberry32(seed), opts)
   const deterministic = JSON.stringify(d1) === JSON.stringify(d2)
   const answer = fam.solve(d1)
   out.push({
     family,
     seed,
+    opts: opts ?? null,
     data: { legend: d1.legend, dataTable: d1.dataTable, steps: d1.steps },
     answer: { checkpoints: answer.checkpoints, answerMarkdown: answer.answerMarkdown },
     deterministic,
@@ -153,7 +169,7 @@ def sanity(family, seed, data, answer):
 def verify_g1(data, answer):
     legend = data['legend']
     rows = data['dataTable']['rows']
-    m_n = re.search(r'n = (\d+) стороны', legend)
+    m_n = re.search(r'n = (\d+) сторон', legend)
     m_p0 = re.search(r'исходная точка P0 \((\d+); (\d+)\)', legend)
     m_a0 = re.search(r'α\(P0P1\) = (-?\d+)°', legend)
     if not (m_n and m_p0 and m_a0):
@@ -319,8 +335,8 @@ def verify_g4(data, answer):
             check(False, 'G4: не распарсил α₀')
             return None
         alpha_ref = float(m_a0.group(1))
-    check(3 <= len(rows) <= 4, f'G4: строк {len(rows)} вне диапазона [3, 4]')
-    if not (3 <= len(rows) <= 4):
+    check(3 <= len(rows) <= 5, f'G4: строк {len(rows)} вне диапазона [3, 5]')
+    if not (3 <= len(rows) <= 5):
         return None
     points = [(row[0], float(row[1]), float(row[2])) for row in rows]
     worst = 0.0
@@ -357,7 +373,7 @@ def verify_g5(data, answer):
         L = int(m_l.group(1))
         areas = [int(row[1]) for row in rows]
         k = len(areas)
-        check(3 <= k <= 5, f'G5: поперечников {k} вне диапазона [3, 5]')
+        check(3 <= k <= 6, f'G5: поперечников {k} вне диапазона [3, 6]')
         total = 0.0
         for i in range(k - 1):
             v = (L * (areas[i] + areas[i + 1])) / 2
@@ -412,6 +428,7 @@ def main():
 
     combos = [{'family': fid, 'seed': s} for s in SEEDS for fid in FAMILIES]
     combos += [{'family': fid, 'seed': s + 1} for s in SEEDS for fid in FAMILIES]
+    combos += OPTS_COMBOS
     proc = subprocess.run(
         ['node', HARNESS, GEN_JS, json.dumps({'combos': combos})],
         capture_output=True, text=True, timeout=180)
@@ -447,6 +464,17 @@ def main():
             if expected is not None:
                 compare(fid, s, answer['checkpoints'], expected)
 
+    for rec in records:
+        if not rec.get('opts'):
+            continue
+        fid, s = rec['family'], rec['seed']
+        check(rec['deterministic'] is True,
+              f'{fid}/{s} opts={rec["opts"]}: generate недетерминирован')
+        sanity(fid, s, rec['data'], rec['answer'])
+        expected = verifiers[fid](rec['data'], rec['answer'])
+        if expected is not None:
+            compare(fid, s, rec['answer']['checkpoints'], expected)
+
     for s in SEEDS:
         for fid in FAMILIES:
             a = by_key.get((fid, s))
@@ -463,7 +491,8 @@ def main():
             print(f'FAIL: {msg}')
         print(f'RESULT: FAIL ({len(failures)} проблем)')
         return 1
-    print(f'Проверено: {len(SEEDS)} seed × {len(FAMILIES)} семейства = {len(SEEDS) * len(FAMILIES)} задач')
+    print(f'Проверено: {len(SEEDS)} seed × {len(FAMILIES)} семейства = {len(SEEDS) * len(FAMILIES)} задач '
+          f'+ {len(OPTS_COMBOS)} комбинаций с настройками сложности')
     print('RESULT: PASS')
     return 0
 

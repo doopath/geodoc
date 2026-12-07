@@ -1,7 +1,9 @@
 // Task generator for the "Генератор задач" page (SPEC.md 4.5.2, appendix A.6).
-// Single source of truth: generate(rng) builds the task, solve(data) recomputes
+// Single source of truth: generate(rng, opts) builds the task, solve(data) recomputes
 // the reference answer from the numeric copy of the visible data (meta), so the
-// answer cannot drift apart from the data. Same seed → same task and answer.
+// answer cannot drift apart from the data. Same seed (+ opts) → same task and answer.
+// opts carries the difficulty knobs declared in each family's `difficulty` schema;
+// a missing or invalid knob falls back to a random value within the family range.
 // Conventions mirror tools/task1..5.py: azimuth from north (X), atan2(dY, dX),
 // interior angles between rays (≤ 180°), clockwise-on-map traversal.
 
@@ -24,6 +26,14 @@ export function randRange(rng, min, max, step) {
 
 export function randInt(rng, lo, hi) {
   return lo + Math.floor(rng() * (hi - lo + 1))
+}
+
+// Difficulty knob: the explicit opts value if it is an integer within [lo, hi],
+// otherwise a random value — keeps generate(rng) backward compatible.
+function pickInt(rng, opts, id, lo, hi) {
+  const v = opts ? Math.round(Number(opts[id])) : NaN
+  if (Number.isInteger(v) && v >= lo && v <= hi) return v
+  return randInt(rng, lo, hi)
 }
 
 export function round(x, digits) {
@@ -121,7 +131,7 @@ function splitInt(total, n, maxAbs, rng) {
 }
 
 // ---------------------------------------------------------------------------
-// G1 — mini closed traverse (SPEC A.6: n=3–4 sides, S=80–250 m step 0.1,
+// G1 — mini closed traverse (SPEC A.6: n=3–5 sides, S=80–250 m step 0.1,
 // fβ=20–60″, coordinates 1000–2000 m, fβдоп=±1′·√n, 1/Mдоп=1/2000).
 // The polygon is built by walking with integer-minute true angles; the last
 // side closes back to P0. Observed angles = true angles rounded to 1′ plus an
@@ -137,8 +147,11 @@ const G1 = {
     'Азимуты рекуррентно: α(i+1) = α(i) + 180° − βур(i+1), нормировка в 0–360°. Начальный азимут дан в легенде.',
     '1/M = ΣS / fS, где fS = √(fX² + fY²). Знаменатель M больше допуска (2000) — ход записывается. Типовая ошибка: забыть нормировку азимута (mod 360).',
   ],
-  generate(rng) {
-    const n = randInt(rng, 3, 4)
+  difficulty: [
+    { id: 'n', label: 'Число сторон', min: 3, max: 5, def: 4 },
+  ],
+  generate(rng, opts) {
+    const n = pickInt(rng, opts, 'n', 3, 5)
     let accepted = null
     for (let attempt = 0; attempt < 4000; attempt++) {
       const p0 = [randInt(rng, 1000, 2000), randInt(rng, 1000, 2000)]
@@ -180,7 +193,19 @@ const G1 = {
         bt.push(d)
       }
       if (bt.some((b) => b < 30 || b > 150)) continue
-      if (n === 4 && (segProperInt(pts[0], pts[1], pts[2], pts[3]) || segProperInt(pts[1], pts[2], pts[3], pts[0]))) continue
+      // Reject self-intersecting polygons: every pair of non-adjacent sides
+      // (generalizes the old n=4-only check; needed for n=5).
+      let selfInt = false
+      for (let i = 0; i < n && !selfInt; i++) {
+        for (let j = i + 2; j < n; j++) {
+          if (i === 0 && j === n - 1) continue
+          if (segProperInt(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) {
+            selfInt = true
+            break
+          }
+        }
+      }
+      if (selfInt) continue
       // Observed angles: true values rounded to 1′, then an exact fβ injection.
       const betaBase = bt.map(roundMin)
       const residualSec = Math.round((sum(betaBase) - (n - 2) * 180) * 3600)
@@ -198,7 +223,7 @@ const G1 = {
     const { p0, alpha0, betaObs, sidesObs } = accepted
     return {
       legend:
-        `Замкнутый теодолитный ход: n = ${n} стороны, ` +
+        `Замкнутый теодолитный ход: n = ${n} ${n === 5 ? 'сторон' : 'стороны'}, ` +
         `исходная точка P0 (${p0[0]}; ${p0[1]}), ` +
         `начальный дирекционный угол α(P0P1) = ${alpha0}°. ` +
         `Стороны округлены до 0.1 м, углы — до 1′ (плюс систематическая невязка). ` +
@@ -289,7 +314,7 @@ const G1 = {
 }
 
 // ---------------------------------------------------------------------------
-// G2 — mini tacheometry (SPEC A.6: 5–8 points, l=0.30–2.50 m step 0.01,
+// G2 — mini tacheometry (SPEC A.6: 5–10 points, l=0.30–2.50 m step 0.01,
 // α=−10°…+12° step 1′, station (500;500), Hст=100.00, i=1.50, v=2.00, K=100).
 // ---------------------------------------------------------------------------
 
@@ -302,8 +327,11 @@ const G2 = {
     'Знак вертикального угла α: при α < 0 точка ниже линии визирования; проверяй знак tan α при счёте h = D·tan α + i − v.',
     'После счёта X, Y — проверка правдоподобности: диапазон отметок H и знаки приращений должны соответствовать квадранту азимута.',
   ],
-  generate(rng) {
-    const n = randInt(rng, 5, 8)
+  difficulty: [
+    { id: 'n', label: 'Число точек', min: 5, max: 10, def: 6 },
+  ],
+  generate(rng, opts) {
+    const n = pickInt(rng, opts, 'n', 5, 10)
     const kinds = ['граница участка', 'угол здания', 'дерево', 'кол']
     const obs = []
     for (let i = 0; i < n; i++) {
@@ -387,7 +415,7 @@ const G2 = {
 }
 
 // ---------------------------------------------------------------------------
-// G3 — mini leveling (SPEC A.6: 4–6 sections, step 20–50 m, BM=98.00–102.00
+// G3 — mini leveling (SPEC A.6: 4–8 sections, step 20–50 m, BM=98.00–102.00
 // step 0.001, fh=5–25 mm, tolerance ±40√n mm). True height differences are
 // integers in mm; observed = true + injected fh split into whole-mm errors.
 // ---------------------------------------------------------------------------
@@ -401,8 +429,11 @@ const G3 = {
     'Поправки распределяются поровну целыми миллиметрами (метод наибольших остатков): Σv = −fh должно выйти ровно.',
     'Уравненные отметки — накопительная сумма уравненных превышений от BM. Контроль: отметка последней станции = Hкон.',
   ],
-  generate(rng) {
-    const n = randInt(rng, 4, 6)
+  difficulty: [
+    { id: 'n', label: 'Число секций', min: 4, max: 8, def: 5 },
+  ],
+  generate(rng, opts) {
+    const n = pickInt(rng, opts, 'n', 4, 8)
     const step = randInt(rng, 20, 50)
     const hBmMm = randInt(rng, 98000, 102000)
     const hTrue = []
@@ -489,7 +520,7 @@ const G3 = {
 }
 
 // ---------------------------------------------------------------------------
-// G4 — mini setting-out (SPEC A.6: 3–4 points, r=20–150 m, 1–2 bases,
+// G4 — mini setting-out (SPEC A.6: 3–5 points, r=20–150 m, 1–2 bases,
 // angles to 10″, distances to 0.01 m). Course convention (task4.py): the
 // reference azimuth α(AB) is used from BOTH bases; reverse check ≤ 0.01 m.
 // ---------------------------------------------------------------------------
@@ -503,9 +534,13 @@ const G4 = {
     'Угол β = α_опор − α(базис→точка), нормировка в 0–360°: =ОСТАТ(…;360). Азимут из координат: =ОСТАТ(ГРАДУСЫ(ATAN2(ΔX;ΔY));360) — у ATAN2 сначала ΔX (север).',
     'Зачем обратная проверка: по r и β восстанавливают координаты точки и сравнивают с проектными — она ловит грубые ошибки каталога до выноса в натуру (невязка ≤ 0.01 м).',
   ],
-  generate(rng) {
-    const n = randInt(rng, 3, 4)
-    const nBase = randInt(rng, 1, 2)
+  difficulty: [
+    { id: 'n', label: 'Число точек', min: 3, max: 5, def: 4 },
+    { id: 'nBase', label: 'Число базисных точек', min: 1, max: 2, def: 1 },
+  ],
+  generate(rng, opts) {
+    const n = pickInt(rng, opts, 'n', 3, 5)
+    const nBase = pickInt(rng, opts, 'nBase', 1, 2)
     const ax = randRange(rng, 1000, 1100, 0.01)
     const ay = randRange(rng, 1000, 1100, 0.01)
     const A = [ax, ay]
@@ -606,7 +641,7 @@ const G4 = {
 }
 
 // ---------------------------------------------------------------------------
-// G5 — mini volumes (SPEC A.6: either 3–5 cross-sections, areas 50–500 m²
+// G5 — mini volumes (SPEC A.6: either 3–6 cross-sections, areas 50–500 m²
 // (trapezoidal formula), or a 3×3 grid, step 20 m, heights 103–107 m, Hпр
 // strictly between min and max; volumes by mean-height method).
 // ---------------------------------------------------------------------------
@@ -620,10 +655,25 @@ const G5 = {
     'Знаки: Hср > Hпр — срез, Hср < Hпр — насыпь. Hср — среднее арифметическое отметок 4 углов квадрата.',
     'Метод средних отметок упрощён для смешанных квадратов (срез и насыпь в одном квадрате): точное значение даёт разбивка на треугольники или TIN-поверхность в Civil 3D. Сравни итог с отчётом объёмов (Analyze → Volumes Dashboard).',
   ],
-  generate(rng) {
-    const variant = randInt(rng, 1, 2)
+  difficulty: [
+    {
+      id: 'variant',
+      label: 'Вариант подзадачи',
+      type: 'choice',
+      options: [
+        [0, 'Случайный'],
+        [1, 'Поперечники (формула трапеций)'],
+        [2, 'Сетка 3×3 (метод средних отметок)'],
+      ],
+      def: 0,
+    },
+    { id: 'k', label: 'Число поперечников', min: 3, max: 6, def: 4 },
+  ],
+  generate(rng, opts) {
+    const variant =
+      opts && (opts.variant === 1 || opts.variant === 2) ? opts.variant : randInt(rng, 1, 2)
     if (variant === 1) {
-      const k = randInt(rng, 3, 5)
+      const k = pickInt(rng, opts, 'k', 3, 6)
       const L = 20
       const areas = []
       for (let i = 0; i < k; i++) areas.push(randInt(rng, 50, 500))
