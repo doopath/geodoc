@@ -15,12 +15,107 @@ export default defineConfig({
 
   themeConfig: {
     nav: [
-      { text: 'Главная', link: '/' }
+      { text: 'Главная', link: '/' },
+      { text: 'AutoCAD / Civil 3D', link: '/autocad/commands' },
+      { text: 'Excel', link: '/excel/formulas' },
+      { text: 'КРЕДО ДАТ', link: '/credo-dat/overview' },
+      { text: 'Справочник', link: '/reference/terms' },
+      { text: 'Практика', link: '/practice/traverse' },
     ],
-    sidebar: {},
+    sidebar: {
+      '/autocad/': [
+        {
+          text: 'AutoCAD',
+          items: [
+            { text: 'Команды и горячие клавиши', link: '/autocad/commands' },
+            { text: 'Координатные работы', link: '/autocad/coords' },
+            { text: 'LISP-автоматизация', link: '/autocad/lisp' },
+            { text: 'Печать и выпуск', link: '/autocad/plot' },
+          ],
+        },
+      ],
+      '/civil3d/': [
+        {
+          text: 'Civil 3D',
+          items: [
+            { text: 'Поверхности', link: '/civil3d/surfaces' },
+            { text: 'Трассы и профили', link: '/civil3d/alignments' },
+            { text: 'Коридоры', link: '/civil3d/corridors' },
+            { text: 'Расчёт объёмов', link: '/civil3d/volumes' },
+            { text: 'Обмен данными', link: '/civil3d/exchange' },
+          ],
+        },
+      ],
+      '/excel/': [
+        {
+          text: 'Excel',
+          items: [
+            { text: 'Формулы: базовые и тригонометрия', link: '/excel/formulas' },
+            { text: 'Прикладные расчёты', link: '/excel/survey-calc' },
+            { text: 'Обработка каталогов точек', link: '/excel/data' },
+            { text: 'Журналы и шаблоны', link: '/excel/templates' },
+            { text: 'Макросы VBA', link: '/excel/vba' },
+          ],
+        },
+      ],
+      '/credo-dat/': [
+        {
+          text: 'ТИМ КРЕДО ДАТ',
+          items: [
+            { text: 'Обзор', link: '/credo-dat/overview' },
+            { text: 'Проект и настройки', link: '/credo-dat/projects' },
+            { text: 'Импорт полевых данных', link: '/credo-dat/field-data' },
+            { text: 'Уравнивание сетей', link: '/credo-dat/networks' },
+            { text: 'Цифровая модель местности', link: '/credo-dat/dtm' },
+            { text: 'Выгрузка результатов', link: '/credo-dat/export' },
+          ],
+        },
+      ],
+      '/reference/': [
+        {
+          text: 'Справочник',
+          items: [
+            { text: 'Термины и определения', link: '/reference/terms' },
+            { text: 'Системы координат и проекции', link: '/reference/coord-systems' },
+            { text: 'Нормативка и документация', link: '/reference/docs-norms' },
+          ],
+        },
+      ],
+      '/practice/': [
+        {
+          text: 'Практика',
+          items: [
+            { text: 'Как работать с задачами', link: '/practice/' },
+            { text: 'Задача 1. Теодолитный ход', link: '/practice/traverse' },
+            { text: 'Задача 2. Тахеометрия', link: '/practice/tacheo' },
+            { text: 'Задача 3. Нивелирный ход', link: '/practice/leveling' },
+            { text: 'Задача 4. Разбивка здания', link: '/practice/setting-out' },
+            { text: 'Задача 5. Земляные работы', link: '/practice/volumes' },
+            { text: 'Генератор задач', link: '/practice/generator' },
+          ],
+        },
+      ],
+      '/cheatsheets/': [
+        {
+          text: 'Шпаргалки',
+          items: [
+            { text: 'Команды AutoCAD: выживание', link: '/cheatsheets/autocad-commands' },
+            { text: 'Формулы Excel для геодезиста', link: '/cheatsheets/excel-formulas' },
+            { text: 'Civil 3D: воркфлоу поверхности', link: '/cheatsheets/civil3d-surfaces' },
+            { text: 'КРЕДО ДАТ: типовой цикл', link: '/cheatsheets/credo-dat-cycle' },
+          ],
+        },
+      ],
+    },
     search: { provider: 'local' },
     outline: { label: 'На этой странице', level: [2, 3] },
     docFooter: { prev: 'Назад', next: 'Далее' },
-    lastUpdated: { text: 'Обновлено' }
-  }
+    lastUpdated: { text: 'Обновлено' },
+    sidebarMenuLabel: 'Меню',
+    darkModeSwitchLabel: 'Тема',
+    lightModeSwitchTitle: 'Светлая тема',
+    darkModeSwitchTitle: 'Тёмная тема',
+    returnToTopLabel: 'Наверх',
+    footer: { message: 'Неофициальный справочный проект. Все товарные знаки принадлежат правообладателям.' },
+  },
 })
