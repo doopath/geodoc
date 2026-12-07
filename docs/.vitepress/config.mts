@@ -49,7 +49,6 @@ export default defineConfig({
           items: [
             { text: 'Команды и горячие клавиши', link: '/autocad/commands' },
             { text: 'Координатные работы', link: '/autocad/coords' },
-            { text: 'LISP-автоматизация', link: '/autocad/lisp' },
             { text: 'Печать и выпуск', link: '/autocad/plot' },
           ],
         },
