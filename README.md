@@ -3,6 +3,8 @@
 Справочник геодезиста: AutoCAD / Civil 3D, Excel, ТИМ КРЕДО ДАТ.
 Статический сайт (VitePress), деплой на GitHub Pages.
 
+**Сайт: [https://doopath.github.io/geodoc/](https://doopath.github.io/geodoc/)**
+
 Репозиторий: [github.com/doopath/geodoc](https://github.com/doopath/geodoc).
 Решение по `base`: project-page, `base: '/geodoc/'` (зафиксировано 2026-12-07;
 при переезде на user-page `<user>.github.io` поменять на `base: '/'`).
