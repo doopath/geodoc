@@ -20,6 +20,13 @@ npm run docs:dev   # http://localhost:5173/geodoc/
 npm run docs:build
 ```
 
+## Поиск
+
+Встроенный локальный поиск VitePress (minisearch). Ограничение: движок не делает
+морфологический анализ — русские слова ищите в форме из текста («теодолитный ход»,
+а не «теодолитного хода»); в контенте ключевые слова и EN/RU-синонимы дублируются
+явно. Сторонние поисковые движки не подключаются (решение SPEC.md, шаг S4).
+
 ## Деплой
 
 GitHub Actions (`.github/workflows/deploy.yml`) → Settings → Pages → Source: GitHub Actions.
