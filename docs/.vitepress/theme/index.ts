@@ -1,9 +1,31 @@
+import { defineComponent, h } from 'vue'
+import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import PracticeGenerator from './practice/PracticeGenerator.vue'
+import NotFoundRu from './NotFound.vue'
 import './custom.css'
+
+const Layout = defineComponent({
+  name: 'GdLayout',
+  setup() {
+    const { page } = useData()
+    return () => {
+      const p = page.value
+      // Прямой заход на /404.html: VitePress рендерит lean-чанк 404.md без контента
+      // (SSR-оболочка 404.html намеренно пуста) — показываем русский 404 через слот
+      // page-top. Для unknown URL срабатывает штатный слот not-found (isNotFound).
+      const direct404 = p?.relativePath === '404.md' && !p?.isNotFound
+      if (direct404) {
+        return h(DefaultTheme.Layout, null, { 'page-top': () => h(NotFoundRu) })
+      }
+      return h(DefaultTheme.Layout, null, { 'not-found': () => h(NotFoundRu) })
+    }
+  },
+})
 
 export default {
   ...DefaultTheme,
+  Layout,
   enhanceApp({ app }) {
     app.component('PracticeGenerator', PracticeGenerator)
   },

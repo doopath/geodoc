@@ -8,10 +8,30 @@ export default defineConfig({
   // Project-page на GitHub Pages: base = '/<имя-репозитория>/' (решение S0, 2026-12-07)
   base: '/geodoc/',
 
+  // FR-9: sitemap.xml; base appended to hostname (официальное требование VitePress)
+  sitemap: {
+    hostname: 'https://doopath.github.io/geodoc/',
+  },
+
   head: [
     // href синхронно с base (решение S0): VitePress не переписывает head-ссылки.
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/geodoc/favicon.svg' }],
   ],
+
+  // FR-9: og-теги на каждой странице (официальный паттерн VitePress — transformPageData)
+  transformPageData(pageData) {
+    const title =
+      pageData.frontmatter.layout === 'home'
+        ? 'ГеоДок'
+        : `${pageData.title} | ГеоДок`
+    pageData.frontmatter.head ??= []
+    pageData.frontmatter.head.push(
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: pageData.description ?? '' }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { name: 'twitter:card', content: 'summary' }],
+    )
+  },
 
   themeConfig: {
     nav: [

@@ -2,3 +2,4 @@ node_modules/
 .npm-cache/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+__pycache__/
