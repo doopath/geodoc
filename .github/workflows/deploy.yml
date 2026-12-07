@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run docs:build
       - uses: actions/configure-pages@v5
+        # Включаем Pages автоматически (build_type: workflow), если ещё не включён.
+        with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3
         with: { path: docs/.vitepress/dist }
 
