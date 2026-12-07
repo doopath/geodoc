@@ -1,6 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { useData } from 'vitepress'
-import DefaultTheme from 'vitepress/theme'
+// Без веб-шрифтов темы: системный стек по SPEC 7.2 (macOS-стиль, без Google Fonts).
+import DefaultTheme from 'vitepress/theme-without-fonts'
 import PracticeGenerator from './practice/PracticeGenerator.vue'
 import NotFoundRu from './NotFound.vue'
 import './custom.css'

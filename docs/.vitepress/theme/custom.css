@@ -1,21 +1,30 @@
-/* Дизайн-токены «ГеоДок» (SPEC.md 7.1): light/dark, акцент — тёмно-зелёный/бирюзовый. */
+/* Дизайн «ГеоДок» в стиле macOS (SPEC.md 7.1): серые/графитовые поверхности,
+   скруглённые углы, полупрозрачные панели с блюром. Акцент — бирюзовый. */
 
 :root {
   --gd-accent: #0f766e;
   --gd-accent-soft: #ccfbf1;
   --gd-bg: #ffffff;
-  --gd-surface: #f8fafc;
-  --gd-text: #1f2937;
-  --gd-border: #e5e7eb;
+  --gd-surface: #f5f5f7;
+  --gd-text: #1d1d1f;
+  --gd-border: #d9d9de;
+  /* Полупрозрачные панели: навбар / сайдбар / модалка поиска. */
+  --gd-glass: rgba(250, 250, 252, 0.78);
+  --gd-glass-sidebar: rgba(243, 243, 247, 0.85);
+  --gd-glass-modal: rgba(250, 250, 252, 0.9);
 }
 
 .dark {
   --gd-accent: #2dd4bf;
   --gd-accent-soft: #134e4a;
-  --gd-bg: #0f172a;
-  --gd-surface: #1e293b;
-  --gd-text: #e2e8f0;
-  --gd-border: #334155;
+  /* Графит: страницы темнее панелей, код-блоки ещё темнее. */
+  --gd-bg: #202024;
+  --gd-surface: #2a2a30;
+  --gd-text: #ececf1;
+  --gd-border: #3c3c43;
+  --gd-glass: rgba(34, 34, 40, 0.78);
+  --gd-glass-sidebar: rgba(41, 41, 47, 0.85);
+  --gd-glass-modal: rgba(44, 44, 50, 0.92);
 }
 
 /* Акцент через --vp-c-brand* слои, чтобы тема жила согласованно (SPEC 7.1). */
@@ -25,13 +34,126 @@
   --vp-c-brand-3: #134e4a;
   --vp-c-brand-soft: var(--gd-accent-soft);
 
+  /* Поверхности macOS: белый контент, серый альт-фон, приподнятые панели. */
   --vp-c-bg: var(--gd-bg);
+  --vp-c-bg-alt: #f5f5f7;
+  --vp-c-bg-elv: #ffffff;
   --vp-c-bg-soft: var(--gd-surface);
-  --vp-c-text-1: var(--gd-text);
-  --vp-c-border: var(--gd-border);
 
-  /* Системный стек с обязательной кириллицей; код — без веб-шрифтов (SPEC 7.2). */
+  --vp-c-text-1: var(--gd-text);
+  --vp-c-text-2: #545458;
+  --vp-c-text-3: #8a8a8e;
+
+  --vp-c-border: var(--gd-border);
+  --vp-c-divider: #e5e5ea;
+  --vp-c-gutter: #e5e5ea;
+
+  /* «Серый» слой дефолт-контролов (alt-кнопки, переключатель темы, inline-code). */
+  --vp-c-gray-1: #c7c7cc;
+  --vp-c-gray-2: #d1d1d6;
+  --vp-c-gray-3: #e5e5ea;
+  --vp-c-gray-soft: rgba(120, 120, 128, 0.12);
+
+  /* Мягкие тени в духе macOS: низкая альфа, большой блюр. */
+  --vp-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --vp-shadow-2: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --vp-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --vp-shadow-4: 0 12px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.1);
+  --vp-shadow-5: 0 20px 60px rgba(0, 0, 0, 0.18), 0 8px 20px rgba(0, 0, 0, 0.12);
+
+  /* Системный стек с кириллицей; код — без веб-шрифтов (SPEC 7.2). */
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   --vp-font-family-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  /* Полупрозрачные панели темы вместо непрозрачных фонов. */
+  --vp-nav-bg-color: var(--gd-glass);
+  --vp-nav-screen-bg-color: var(--gd-glass);
+  --vp-local-nav-bg-color: var(--gd-glass);
+  --vp-sidebar-bg-color: var(--gd-glass-sidebar);
+}
+
+.dark {
+  --vp-c-bg: var(--gd-bg);
+  --vp-c-bg-alt: #19191d;
+  --vp-c-bg-elv: #2c2c31;
+  --vp-c-bg-soft: var(--gd-surface);
+
+  --vp-c-text-1: var(--gd-text);
+  --vp-c-text-2: #a1a1a9;
+  --vp-c-text-3: #73737b;
+
+  --vp-c-border: var(--gd-border);
+  --vp-c-divider: #32323a;
+  --vp-c-gutter: #32323a;
+
+  --vp-c-gray-1: #5a5a60;
+  --vp-c-gray-2: #48484e;
+  --vp-c-gray-3: #3a3a40;
+  --vp-c-gray-soft: rgba(235, 235, 245, 0.1);
+}
+
+/* «Vibrancy»: матовое стекло на плавающих панелях. */
+.VPNavBar,
+.VPNavScreen,
+.VPLocalNav,
+.VPSidebar {
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.VPBackdrop,
+.VPLocalSearchBox .backdrop {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Модалка поиска — матовое окно вместо плоской плашки.
+   !important т.к. scoped-стили компонента поиска идут в бандле после custom.css. */
+.VPLocalSearchBox .shell {
+  background: var(--gd-glass-modal) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px !important;
+  box-shadow: var(--vp-shadow-4);
+}
+
+/* macOS-углы: вместо «пилюль» — скруглённые прямоугольники.
+   shortcut: !important т.к. тема вешает radius на scoped-селектор с той же
+   специфичностью; обновить при смене версии VitePress. */
+.VPButton.medium,
+.VPButton.big {
+  border-radius: 8px !important;
+}
+
+.VPDocFooter .pager-link {
+  border-radius: 10px;
+}
+
+/* Код-блоки и подсказки — 10px (тема ставит 8px некритичными селекторами,
+   кастомный CSS идёт после неё в бандле и выигрывает при равенстве). */
+.vp-doc div[class*='language-'],
+.vp-block {
+  border-radius: 10px;
+}
+
+.vp-doc .custom-block {
+  border-radius: 10px;
+}
+
+.vp-code-group .tabs,
+.vp-doc .custom-block .vp-code-group .tabs {
+  border-radius: 10px 10px 0 0;
+}
+
+/* Карточки-разделы на главной — мягкая тень как у макос-карточек. */
+.VPFeature {
+  box-shadow: var(--vp-shadow-1);
+}
+
+.VPFeature.link:hover {
+  box-shadow: var(--vp-shadow-2);
 }
 
 /* Скрытые подсказки практики (SPEC 4.5.1, блок 5): <details> с рамкой и акцентным summary. */
@@ -40,7 +162,7 @@
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--gd-border);
   border-left: 3px solid var(--gd-accent);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--vp-c-bg-soft);
 }
 
@@ -85,7 +207,7 @@
 .gd-gen-controls input {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--gd-border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
   font: inherit;
@@ -95,7 +217,7 @@
 .gd-gen-btn {
   padding: 0.45rem 0.9rem;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--gd-accent);
   color: var(--gd-bg);
   font: inherit;
@@ -111,7 +233,7 @@
   margin: 1rem 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--gd-border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--vp-c-bg-soft);
 }
 
@@ -141,7 +263,7 @@
 .gd-gen-answer pre {
   padding: 0.75rem;
   border: 1px solid var(--gd-border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--vp-c-bg-soft);
   overflow-x: auto;
   font-family: var(--vp-font-family-mono);
