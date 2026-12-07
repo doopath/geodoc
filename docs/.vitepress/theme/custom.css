@@ -64,6 +64,73 @@
   margin-top: 0;
 }
 
+/* Генератор задач практики (SPEC S12): контролы, пустое состояние, эталонный ответ. */
+.gd-gen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin: 1rem 0;
+}
+
+.gd-gen-controls label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.gd-gen-controls select,
+.gd-gen-controls input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--gd-border);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font: inherit;
+  font-weight: 400;
+}
+
+.gd-gen-btn {
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--gd-accent);
+  color: var(--gd-bg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gd-gen-btn:hover {
+  filter: brightness(1.1);
+}
+
+.gd-gen-empty {
+  color: var(--vp-c-text-2);
+}
+
+.gd-gen-meta code {
+  font-family: var(--vp-font-family-mono);
+}
+
+.gd-gen-answer pre {
+  padding: 0.75rem;
+  border: 1px solid var(--gd-border);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  overflow-x: auto;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.gd-gen-note {
+  color: var(--vp-c-text-2);
+  font-size: 0.85rem;
+}
+
 /* Печать шпаргалок (SPEC 5, FR-8): без шапки, меню и тёмной темы; компактная одностраничная вёрстка. */
 @media print {
   .VPNav,
