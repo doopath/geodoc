@@ -381,6 +381,14 @@ textarea:focus-visible,
   border-bottom: none !important;
 }
 
+/* Тема (≥960px) красит .content-body в --vp-nav-bg-color — получается
+   тёмная плашка за меню/поиском. Прозрачно: виbrancy даёт backdrop-filter
+   на самом .VPNavBar. Специфичность (0,5,0) > темовой (0,4,0), поэтому
+   без !important. */
+.VPNavBar:not(.home.top) .content .content-body {
+  background-color: transparent;
+}
+
 .VPNavBarMenuLink {
   border-radius: 6px;
   margin: 0 2px;
