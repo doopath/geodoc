@@ -145,6 +145,19 @@
   box-shadow: var(--vp-shadow-4);
 }
 
+/* ≤767px тема растягивает .shell на весь экран (margin 0, 100vw/100vh,
+   radius 0) — скруглённая стеклянная плашка с рамкой превращалась в «раму»
+   по периметру вьюпорта. Возвращаем карточку с отступами, как на десктопе;
+   !important т.к. темовый брейкпоинт scoped и идёт после custom.css. */
+@media (max-width: 767px) {
+  .VPLocalSearchBox .shell {
+    margin: 16px auto !important;
+    width: calc(100vw - 24px) !important;
+    height: min-content !important;
+    max-height: calc(100vh - 32px) !important;
+  }
+}
+
 /* macOS-углы: вместо «пилюль» — скруглённые прямоугольники.
    shortcut: !important т.к. тема вешает radius на scoped-селектор с той же
    специфичностью; обновить при смене версии VitePress. */
