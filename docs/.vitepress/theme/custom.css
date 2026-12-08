@@ -569,8 +569,10 @@ textarea:focus-visible,
    подсвечивал бы «ГеоДок» поверх прокручиваемого контента. .content
    (меню/поиск) остаётся полупрозрачным с блюром, как раньше.
    !important т.к. тема в scoped-правиле .VPNavBar.has-sidebar .title
-   (≥960px) ставит background-color: transparent с большей специфичностью. */
-.VPNavBar .container .title {
+   (≥960px) ставит background-color: transparent с большей специфичностью.
+   На главной (:not(.home)) свойство не применяется вовсе: тема фон .title
+   на home не задаёт, свойство отсутствует. */
+.VPNavBar:not(.home) .container .title {
   background-color: var(--vp-c-bg) !important;
 }
 
