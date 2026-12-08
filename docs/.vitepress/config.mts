@@ -128,7 +128,30 @@ export default defineConfig({
         },
       ],
     },
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      // Тема читает переводы только из search.options.translations (support/translation.js).
+      options: {
+        translations: {
+          button: { buttonText: 'Поиск', buttonAriaLabel: 'Поиск' },
+          modal: {
+            displayDetails: 'Подробный список',
+            resetButtonTitle: 'Сбросить',
+            backButtonTitle: 'Закрыть поиск',
+            noResultsText: 'Нет результатов по запросу',
+            footer: {
+              selectText: 'Выбрать',
+              selectKeyAriaLabel: 'Enter',
+              navigateText: 'Листать',
+              navigateUpKeyAriaLabel: 'Стрелка вверх',
+              navigateDownKeyAriaLabel: 'Стрелка вниз',
+              closeText: 'Закрыть',
+              closeKeyAriaLabel: 'Escape',
+            },
+          },
+        },
+      },
+    },
     outline: { label: 'На этой странице', level: [2, 3] },
     docFooter: { prev: 'Назад', next: 'Далее' },
     lastUpdated: { text: 'Обновлено' },

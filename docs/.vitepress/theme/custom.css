@@ -8,6 +8,9 @@
   --gd-surface: #f5f5f7;
   --gd-text: #1d1d1f;
   --gd-border: #d9d9de;
+  /* Текст поверх акцентной fill-поверхности (выделение, выбранная строка поиска). */
+  --gd-on-accent: #ffffff;
+  --gd-ring: rgba(15, 118, 110, 0.3);
   /* Полупрозрачные панели: навбар / сайдбар / модалка поиска. */
   --gd-glass: rgba(250, 250, 252, 0.78);
   --gd-glass-sidebar: rgba(243, 243, 247, 0.85);
@@ -22,6 +25,8 @@
   --gd-surface: #2a2a30;
   --gd-text: #ececf1;
   --gd-border: #3c3c43;
+  --gd-on-accent: #052e2b;
+  --gd-ring: rgba(45, 212, 191, 0.35);
   --gd-glass: rgba(34, 34, 40, 0.78);
   --gd-glass-sidebar: rgba(41, 41, 47, 0.85);
   --gd-glass-modal: rgba(44, 44, 50, 0.92);
@@ -274,6 +279,210 @@
 .gd-gen-note {
   color: var(--vp-c-text-2);
   font-size: 0.85rem;
+}
+
+/* ---- Вторая итерация: меню, сайдбар, таблицы, поиск, фокус, reduced-motion ---- */
+
+/* Выделение текста — акцентная плашка macOS. */
+::selection {
+  background: var(--gd-accent);
+  color: var(--gd-on-accent);
+}
+
+/* Клавиатурный фокус: видимое кольцо на всех интерактивных элементах (HIG accessibility). */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--gd-accent);
+  outline-offset: 2px;
+}
+
+/* Reduced motion: стекло остаётся, анимации гасятся. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reduced transparency: панели становятся непрозрачными, блюр выключается. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --gd-glass: rgba(255, 255, 255, 0.97);
+    --gd-glass-sidebar: rgba(246, 246, 248, 0.98);
+    --gd-glass-modal: rgba(255, 255, 255, 0.98);
+  }
+
+  .dark {
+    --gd-glass: rgba(32, 32, 36, 0.97);
+    --gd-glass-sidebar: rgba(42, 42, 48, 0.98);
+    --gd-glass-modal: rgba(44, 44, 50, 0.98);
+  }
+
+  .VPNavBar,
+  .VPNavScreen,
+  .VPLocalNav,
+  .VPSidebar,
+  .VPLocalSearchBox .shell,
+  .VPBackdrop,
+  .VPLocalSearchBox .backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Menu bar: скруглённая подсветка при наведении, активный раздел — полужирный. */
+.VPNavBarMenuLink {
+  border-radius: 6px;
+  margin: 0 2px;
+}
+
+.VPNavBarMenuLink:hover {
+  background: var(--vp-c-gray-soft);
+}
+
+.VPNavBarMenuLink.active {
+  font-weight: 600;
+}
+
+/* Мобильное меню — те же пилюли. */
+.VPNavScreenMenuLink {
+  border-radius: 8px;
+}
+
+.VPNavScreenMenuLink:hover {
+  background: var(--vp-c-gray-soft);
+}
+
+/* Сайдбар — выделение-пилюля как в sidebar Finder: отрицательные поля,
+   чтобы текст остался у края колонки, а плашка выступала на 10px. */
+.VPSidebar .VPSidebarItem.level-0 > .item > .text {
+  padding: 4px 10px;
+  margin: 0 -10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.VPSidebar .VPSidebarItem.is-link > .item > .link {
+  padding: 1px 10px;
+  margin: 0 -10px;
+  border-radius: 7px;
+}
+
+.VPSidebar .VPSidebarItem.is-link > .item > .link:hover {
+  background: var(--vp-c-gray-soft);
+}
+
+/* После hover-правила: при равной специфичности выигрывает порядок. */
+.VPSidebar .VPSidebarItem.is-link.is-active > .item > .link {
+  background: var(--vp-c-brand-soft);
+}
+
+.VPSidebar .VPSidebarItem.is-link.is-active > .item > .link > .text {
+  font-weight: 600;
+}
+
+/* Оглавление страницы — те же пилюли; вложенные сохраняют отступ 13px. */
+.VPDocAsideOutline .outline-link {
+  padding: 0 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+}
+
+.VPDocAsideOutline .outline-link.nested {
+  padding-left: 21px;
+}
+
+.VPDocAsideOutline .outline-link:hover {
+  background: var(--vp-c-gray-soft);
+}
+
+.VPDocAsideOutline .outline-link.active {
+  background: var(--vp-c-brand-soft);
+  color: var(--gd-accent);
+  font-weight: 600;
+}
+
+/* Таблицы — скруглённый контейнер (тема ставит display:block + overflow-x:auto,
+   clip по radius работает и для скролл-контейнера). */
+.vp-doc table {
+  border-radius: 10px;
+}
+
+/* Цитаты — surface-карточка с акцентным ребром, как блоки-подсказки. */
+.vp-doc blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gd-border);
+  border-left: 3px solid var(--gd-accent);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+}
+
+/* Inline-code — чип покрупнее (4px -> 6px). */
+.vp-doc :not(pre) > code {
+  border-radius: 6px;
+}
+
+/* Подвал — отдельная полоса alt-фона с hairline.
+   shortcut: !important т.к. scoped-стиль темы (.VPFooter[data-v]) специфичнее;
+   обновить при смене версии VitePress. */
+.VPFooter {
+  background: var(--vp-c-bg-alt) !important;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+/* Навигация по страницам: при наведении — лёгкое приподнятие. */
+.VPDocFooter .pager-link:hover {
+  box-shadow: var(--vp-shadow-1);
+}
+
+/* Поиск: строки — скруглённые; выбранная — акцентная плашка как в Spotlight.
+   shortcut: удвоенные классы т.к. scoped-стили компонента (.result[data-v])
+   специфичнее и идут в бандле после custom.css; обновить при смене версии. */
+.VPLocalSearchBox .result.result {
+  border-radius: 8px;
+}
+
+.VPLocalSearchBox .result.selected.selected {
+  --vp-local-search-result-bg: var(--gd-accent);
+  background: var(--gd-accent);
+  border-color: var(--gd-accent);
+}
+
+/* !important обязан: тема вешает color на .titles с !important;
+   при обеих !important решает специфичность — удвоенный класс её выигрывает. */
+.VPLocalSearchBox .result.selected .titles.titles,
+.VPLocalSearchBox .result.selected .title-icon.title-icon {
+  color: var(--gd-on-accent) !important;
+}
+
+.VPLocalSearchBox .result.selected mark {
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--gd-on-accent);
+}
+
+/* Кнопки: press-состояние (HIG buttons — обратная связь нажатия обязательна). */
+.VPButton:active,
+.gd-gen-btn:active {
+  transform: scale(0.97);
+}
+
+/* Поля генератора: акцентная рамка + кольцо фокуса. */
+.gd-gen-controls select:focus-visible,
+.gd-gen-controls input:focus-visible {
+  outline: none;
+  border-color: var(--gd-accent);
+  box-shadow: 0 0 0 3px var(--gd-ring);
 }
 
 /* Печать шпаргалок (SPEC 5, FR-8): без шапки, меню и тёмной темы; компактная одностраничная вёрстка. */
