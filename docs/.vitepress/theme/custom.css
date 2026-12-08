@@ -15,6 +15,11 @@
   --gd-glass: rgba(250, 250, 252, 0.78);
   --gd-glass-sidebar: rgba(243, 243, 247, 0.85);
   --gd-glass-modal: rgba(250, 250, 252, 0.9);
+  /* Фон hero на главной (HeroBackdrop.vue): миллиметровка, свечение, сеть. */
+  --gd-grid-minor: rgba(15, 118, 110, 0.05);
+  --gd-grid-major: rgba(15, 118, 110, 0.09);
+  --gd-glow: rgba(15, 118, 110, 0.1);
+  --gd-net-line-rgb: 15, 118, 110;
 }
 
 .dark {
@@ -30,6 +35,15 @@
   --gd-glass: rgba(34, 34, 40, 0.78);
   --gd-glass-sidebar: rgba(41, 41, 47, 0.85);
   --gd-glass-modal: rgba(44, 44, 50, 0.92);
+  --gd-grid-minor: rgba(45, 212, 191, 0.045);
+  --gd-grid-major: rgba(45, 212, 191, 0.08);
+  --gd-glow: rgba(45, 212, 191, 0.07);
+  --gd-net-line-rgb: 45, 212, 191;
+}
+
+/* Якорь для абсолютного слоя фона (HeroBackdrop.vue) в layout:home. */
+.VPHome {
+  position: relative;
 }
 
 /* Акцент через --vp-c-brand* слои, чтобы тема жила согласованно (SPEC 7.1). */
