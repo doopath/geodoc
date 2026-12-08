@@ -57,6 +57,9 @@ export default defineConfig({
   },
 
   themeConfig: {
+    // VPImage применяет withBase сам — путь БЕЗ префикса /geodoc/ (в отличие
+    // от head-ссылок, которые VitePress не переписывает).
+    logo: '/logo.png',
     nav: [
       { text: 'Главная', link: '/' },
       { text: 'AutoCAD / Civil 3D', link: '/autocad/commands' },
