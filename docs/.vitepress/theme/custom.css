@@ -350,6 +350,12 @@ textarea:focus-visible,
 .VPNavBarMenuLink {
   border-radius: 6px;
   margin: 0 2px;
+  /* Pill fits the text: the theme stretches the box to the nav height via
+     line-height/padding in a scoped rule — !important because scoped
+     selectors outrank a single class (and may sit after custom.css). */
+  line-height: 1.4 !important;
+  padding: 4px 10px !important;
+  align-self: center;
 }
 
 .VPNavBarMenuLink:hover {
