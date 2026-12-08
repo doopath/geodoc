@@ -13,11 +13,33 @@ export default defineConfig({
     hostname: 'https://doopath.github.io/geodoc/',
   },
 
-  head: [
-    // href синхронно с base (решение S0): VitePress не переписывает head-ссылки.
-    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/geodoc/favicon.png' }],
-    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/geodoc/apple-touch-icon.png' }],
-  ],
+  // Favicon-ссылки. В build их добавляет transformHead (HTML страниц собирается
+  // пайплайном рендера, transformIndexHtml туда не доезжает); в dev — плагин
+  // ниже: raw-шаблон без head-ссылок до JS-гидрации, браузер успевает сделать
+  // probe /favicon.ico и не перечитывает фавикон после динамической вставки.
+  // config.head намеренно пуст, чтобы не дублировать ссылки при гидрации.
+  // href синхронно с base (решение S0): VitePress не переписывает head-ссылки.
+  transformHead() {
+    return [
+      ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/geodoc/favicon.png' }],
+      ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/geodoc/apple-touch-icon.png' }],
+    ]
+  },
+
+  vite: {
+    plugins: [
+      {
+        name: 'gd-favicon-static',
+        transformIndexHtml(html) {
+          const links = [
+            '<link rel="icon" type="image/png" sizes="32x32" href="/geodoc/favicon.png">',
+            '<link rel="apple-touch-icon" sizes="180x180" href="/geodoc/apple-touch-icon.png">',
+          ].join('\n    ')
+          return html.replace('</head>', `\n    ${links}\n  </head>`)
+        },
+      },
+    ],
+  },
 
   // FR-9: og-теги на каждой странице (официальный паттерн VitePress — transformPageData)
   transformPageData(pageData) {
