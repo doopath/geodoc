@@ -428,7 +428,37 @@ textarea:focus-visible,
 /* Таблицы — скруглённый контейнер (тема ставит display:block + overflow-x:auto,
    clip по radius работает и для скролл-контейнера). */
 .vp-doc table {
+  /* separate + single-side cell borders: the collapsed model ignores per-cell
+     radius, so the outer hairline stayed square inside the rounded clip */
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid var(--gd-border);
   border-radius: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.vp-doc tr {
+  border-top: none;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: none;
+  border-right: 1px solid var(--gd-border);
+  border-bottom: 1px solid var(--gd-border);
+}
+
+.vp-doc tr:last-child th,
+.vp-doc tr:last-child td {
+  border-bottom: none;
+}
+
+.vp-doc th:last-child,
+.vp-doc td:last-child {
+  border-right: none;
 }
 
 /* Цитаты — surface-карточка с акцентным ребром, как блоки-подсказки. */
@@ -552,6 +582,10 @@ textarea:focus-visible,
     margin: 2px 0;
     display: table;
     width: 100%;
+    border-collapse: collapse;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
   }
 
   .vp-doc th,
