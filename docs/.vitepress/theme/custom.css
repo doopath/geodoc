@@ -581,13 +581,17 @@ textarea:focus-visible,
 
 /* Зона логотипа (.title) — сплошная, без стекла: блюр темы на .VPNavBar
    подсвечивал бы «ГеоДок» поверх прокручиваемого контента. .content
-   (меню/поиск) остаётся полупрозрачным с блюром, как раньше.
+   (меню/поиск) остаётся полупрозрачным с блюром, как раньше. Только ≥960px:
+   там живёт колонка сайдбара; ниже .title лежит внутри сплошной стеклянной
+   шапки и плотная плашка даёт шов по краю.
    !important т.к. тема в scoped-правиле .VPNavBar.has-sidebar .title
    (≥960px) ставит background-color: transparent с большей специфичностью.
    На главной (:not(.home)) свойство не применяется вовсе: тема фон .title
    на home не задаёт, свойство отсутствует. */
-.VPNavBar:not(.home) .container .title {
-  background-color: var(--vp-c-bg) !important;
+@media (min-width: 960px) {
+  .VPNavBar:not(.home) .container .title {
+    background-color: var(--vp-c-bg) !important;
+  }
 }
 
 .VPNavBarMenuLink {
@@ -609,14 +613,33 @@ textarea:focus-visible,
   font-weight: 600;
 }
 
-/* Мобильное меню — те же пилюли. */
-.VPNavScreenMenuLink {
-  border-radius: 8px;
+/* Тема держит инлайн-меню с 768px, но вместе с поиском и сайдбаром оно
+   влезает только начиная примерно с 1084px — в полосе ниже контролы шапки
+   выдавливаются за правый край (замер: right=1076 при viewport 960–1000).
+   Ниже родного десктоп-брейкпоинта темы (1280px, там же появляется тогл
+   темы) сворачиваем меню в бургер: screen-меню содержит и ссылки, и тогл.
+   !important: темовые брейкпоинт-правила scoped и специфичнее. */
+@media (max-width: 1279px) {
+  .VPNavBarMenu {
+    display: none !important;
+  }
+
+  .VPNavBarHamburger {
+    display: flex !important;
+  }
+
+  .VPNavScreen {
+    display: block !important;
+  }
+
+  .VPNavBarExtra {
+    display: none !important;
+  }
 }
 
-.VPNavScreenMenuLink:hover {
-  background: var(--vp-c-gray-soft);
-}
+/* Бургер-меню — списком как у темы: прямые сепараторы, hover цветом.
+   Пилюля со скруглением здесь ломала вид: radius скруглял border-bottom
+   ссылки (дуга вместо линии) и пекла hover-фон в край колонки. */
 
 /* Сайдбар — выделение-пилюля как в sidebar Finder: отрицательные поля,
    чтобы текст остался у края колонки, а плашка выступала на 10px. */
