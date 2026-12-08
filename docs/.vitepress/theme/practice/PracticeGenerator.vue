@@ -45,6 +45,10 @@ function buildOpts() {
   return opts
 }
 
+function randomSeed() {
+  seedInput.value = String(Math.floor(Math.random() * 2 ** 32))
+}
+
 function generate() {
   let seed
   if (/^\d+$/.test(seedInput.value.trim())) {
@@ -124,7 +128,30 @@ onMounted(() => {
       </label>
       <label>
         Seed
-        <input v-model="seedInput" inputmode="numeric" placeholder="число, пусто — случайный" />
+        <span class="gd-gen-seed">
+          <input v-model="seedInput" inputmode="numeric" placeholder="число, пусто — случайный" />
+          <button
+            class="gd-gen-wand"
+            type="button"
+            title="Случайный seed"
+            aria-label="Случайный seed"
+            @click="randomSeed"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4.5 19.5 14.5 9.5" />
+              <path d="M17 3.5v4M15 5.5h4M6 3.5V6M4.75 4.75h2.5M19.5 14.5v3M18 16h3" />
+            </svg>
+          </button>
+        </span>
       </label>
       <button class="gd-gen-btn" type="button" @click="generate">Сгенерировать задачу</button>
     </div>

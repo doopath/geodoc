@@ -234,6 +234,30 @@
   filter: brightness(1.1);
 }
 
+/* Поле seed с кнопкой-волшебной палочкой: иконка без надписи, высота в
+   stretch равна высоте input, рамка и радиус — как у полей формы. */
+.gd-gen-seed {
+  display: inline-flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.gd-gen-wand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+}
+
+.gd-gen-wand:hover {
+  color: var(--gd-accent);
+  border-color: var(--gd-accent);
+}
+
 .gd-gen-difficulty {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
