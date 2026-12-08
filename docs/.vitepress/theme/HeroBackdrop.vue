@@ -50,7 +50,8 @@ function size() {
   const oldW = W
   const oldH = H
   W = root.value.clientWidth
-  H = hero ? hero.offsetHeight : 560
+  // Выше hero на высоких окнах: фон должен занимать весь первый экран, а не блок hero.
+  H = Math.max(hero ? hero.offsetHeight : 560, window.innerHeight)
   root.value.style.height = `${H}px`
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.value.width = Math.round(W * dpr)
@@ -199,7 +200,7 @@ onMounted(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 0; /* JS sets it to the hero height; 0 keeps SSR layout stable */
+  height: 0; /* JS sets it to max(hero, viewport); 0 keeps SSR layout stable */
   overflow: hidden;
   pointer-events: none;
   z-index: -1; /* behind hero text, above the page canvas background */
@@ -236,8 +237,8 @@ onMounted(() => {
     24px 24px,
     120px 120px,
     120px 120px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 98%);
-  mask-image: linear-gradient(to bottom, #000 60%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 200px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 200px), transparent 100%);
   animation: gd-bd-drift 90s linear infinite;
 }
 
