@@ -389,6 +389,15 @@ textarea:focus-visible,
   background-color: transparent;
 }
 
+/* Зона логотипа (.title) — сплошная, без стекла: блюр темы на .VPNavBar
+   подсвечивал бы «ГеоДок» поверх прокручиваемого контента. .content
+   (меню/поиск) остаётся полупрозрачным с блюром, как раньше.
+   !important т.к. тема в scoped-правиле .VPNavBar.has-sidebar .title
+   (≥960px) ставит background-color: transparent с большей специфичностью. */
+.VPNavBar .container .title {
+  background-color: var(--vp-c-bg) !important;
+}
+
 .VPNavBarMenuLink {
   border-radius: 6px;
   margin: 0 2px;
