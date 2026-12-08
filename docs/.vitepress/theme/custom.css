@@ -502,6 +502,21 @@ textarea:focus-visible,
   border-color: var(--gd-accent);
 }
 
+/* Локальный поиск: единое кольцо вокруг всей панели (тема рисует его на
+   :focus-within), иначе внутренний input с глобальным focus-ring даёт вторую
+   подсветку с квадратными углами. Удвоенный класс — против scoped-стилей темы. */
+.VPLocalSearchBox .search-bar.search-bar {
+  border-radius: 10px;
+}
+
+.VPLocalSearchBox .search-bar.search-bar:focus-within {
+  border-color: var(--gd-accent);
+}
+
+.VPLocalSearchBox input.search-input:focus-visible {
+  outline: none;
+}
+
 /* !important обязан: тема вешает color на .titles с !important;
    при обеих !important решает специфичность — удвоенный класс её выигрывает. */
 .VPLocalSearchBox .result.selected .titles.titles,
