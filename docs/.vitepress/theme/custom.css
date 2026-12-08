@@ -340,6 +340,13 @@ textarea:focus-visible,
 }
 
 /* Menu bar: скруглённая подсветка при наведении, активный раздел — полужирный. */
+/* The theme, on doc pages with a sidebar (has-sidebar, ≥960px), tints the bottom
+   border of a.title with divider — the 1px line ends up detached below the header.
+   !important is mandatory: the scoped theme rule has higher specificity. */
+.VPNavBarTitle .title {
+  border-bottom: none !important;
+}
+
 .VPNavBarMenuLink {
   border-radius: 6px;
   margin: 0 2px;
