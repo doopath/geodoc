@@ -276,7 +276,7 @@ geodoc/
     │   ├── theme/
     │   │   ├── index.ts           # расширение DefaultTheme
     │   │   ├── custom.css         # дизайн-токены (шаг S2)
-    │   │   └── practice/          # генератор задач (шаг S12): gen.js, PracticeGenerator.vue
+    │   │   └── practice/          # генератор задач (шаг S12): gen.js, PracticeGenerator.vue, GdSelect.vue
     │   └── public/
     │       ├── favicon.svg
     │       └── robots.txt
@@ -1016,7 +1016,8 @@ credo-dat.ru, credo-dialogue.ru, раздел загрузок документ�
 ### А.6. Спецификация генератора задач
 
 **Файлы:** `docs/.vitepress/theme/practice/gen.js`, `docs/.vitepress/theme/practice/PracticeGenerator.vue`,
-регистрация в `docs/.vitepress/theme/index.ts`, `docs/practice/generator.md`, `tools/verify_gen.py`.
+кастомный дропдаун `docs/.vitepress/theme/practice/GdSelect.vue`, регистрация в `docs/.vitepress/theme/index.ts`,
+`docs/practice/generator.md`, `tools/verify_gen.py`.
 
 **gen.js:**
 - RNG: mulberry32(seed) + хелперы `randRange(min,max,step)`, `randInt`, `round(x, digits)`.

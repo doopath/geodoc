@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { FAMILIES, mulberry32, dms } from './gen.js'
+import GdSelect from './GdSelect.vue'
 
 const familySel = ref('R')
 const seedInput = ref('')
@@ -8,8 +9,8 @@ const task = ref(null)
 const difficulty = ref({})
 
 const familyOptions = [
-  { id: 'R', title: 'Случайное семейство' },
-  ...FAMILIES.map((f) => ({ id: f.id, title: f.title })),
+  { value: 'R', label: 'Случайное семейство' },
+  ...FAMILIES.map((f) => ({ value: f.id, label: f.title })),
 ]
 
 const activeFam = computed(() => FAMILIES.find((f) => f.id === familySel.value) ?? null)
@@ -120,12 +121,10 @@ onMounted(() => {
 <template>
   <div class="gd-gen">
     <div class="gd-gen-controls">
-      <label>
-        Семейство
-        <select v-model="familySel">
-          <option v-for="o in familyOptions" :key="o.id" :value="o.id">{{ o.title }}</option>
-        </select>
-      </label>
+      <div class="gd-gen-field">
+        <span class="gd-gen-field-label" id="gd-family-label">Семейство</span>
+        <GdSelect v-model="familySel" :options="familyOptions" labelled-by="gd-family-label" />
+      </div>
       <label>
         Seed
         <span class="gd-gen-seed">
@@ -163,20 +162,26 @@ onMounted(() => {
     <div v-if="activeFam" class="gd-gen-difficulty">
       <p class="gd-gen-difficulty-title">Сложность — {{ activeFam.title }}</p>
       <div class="gd-gen-controls">
-        <label v-for="k in activeFam.difficulty" :key="k.id">
-          {{ k.label }}
-          <select v-if="k.type === 'choice'" v-model.number="difficulty[k.id]">
-            <option v-for="[val, label] in k.options" :key="val" :value="val">{{ label }}</option>
-          </select>
-          <input
-            v-else
-            v-model.number="difficulty[k.id]"
-            type="number"
-            :min="k.min"
-            :max="k.max"
-            step="1"
-          />
-        </label>
+        <template v-for="k in activeFam.difficulty" :key="k.id">
+          <div v-if="k.type === 'choice'" class="gd-gen-field">
+            <span class="gd-gen-field-label" :id="`gd-diff-${k.id}`">{{ k.label }}</span>
+            <GdSelect
+              v-model="difficulty[k.id]"
+              :options="k.options.map(([value, label]) => ({ value, label }))"
+              :labelled-by="`gd-diff-${k.id}`"
+            />
+          </div>
+          <label v-else>
+            {{ k.label }}
+            <input
+              v-model.number="difficulty[k.id]"
+              type="number"
+              :min="k.min"
+              :max="k.max"
+              step="1"
+            />
+          </label>
+        </template>
       </div>
     </div>
     <p v-else class="gd-gen-difficulty-note">
