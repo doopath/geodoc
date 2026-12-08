@@ -208,10 +208,11 @@
   font-weight: 600;
 }
 
-/* Поле seed шире остальных: внутри живёт встроенная кнопка. */
-.gd-gen-controls label:has(.gd-gen-seed) {
-  flex: 1;
-  min-width: 14rem;
+/* Поле seed компактнее остальных: внутри живёт встроенная кнопка. */
+.gd-gen-seed {
+  position: relative;
+  display: flex;
+  width: 12rem;
 }
 
 .gd-gen-controls select,
@@ -242,21 +243,15 @@
 
 /* Кнопка-волшебная палочка встроена внутрь поля seed справа (как trailing
    icon): акцентная плашка, input получает padding под неё. */
-.gd-gen-seed {
-  position: relative;
-  display: flex;
-  width: 100%;
-}
-
 .gd-gen-seed input {
   flex: 1;
   min-width: 0;
-  padding-right: 2.4rem;
+  padding-right: 2.6rem;
 }
 
 .gd-gen-wand {
   position: absolute;
-  right: 4px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;

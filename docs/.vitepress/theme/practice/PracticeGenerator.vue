@@ -129,7 +129,11 @@ onMounted(() => {
       <label>
         Seed
         <span class="gd-gen-seed">
-          <input v-model="seedInput" inputmode="numeric" placeholder="число, пусто — случайный" />
+          <input
+            v-model="seedInput"
+            inputmode="numeric"
+            placeholder="пусто — случайный"
+          />
           <button
             class="gd-gen-wand"
             type="button"
