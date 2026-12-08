@@ -353,6 +353,10 @@
   background: var(--vp-c-gray-soft);
 }
 
+.gd-select-option + .gd-select-option {
+  margin-top: 2px;
+}
+
 .gd-select-option[aria-selected='true'] {
   background: var(--gd-accent);
   color: var(--gd-on-accent);
