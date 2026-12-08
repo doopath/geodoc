@@ -9,7 +9,7 @@ hero:
   actions:
     - theme: brand
       text: Открыть справочник
-      link: /excel/formulas
+      link: /reference/terms
 
 features:
   - title: 📐 AutoCAD / Civil 3D
