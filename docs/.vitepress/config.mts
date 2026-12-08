@@ -15,7 +15,8 @@ export default defineConfig({
 
   head: [
     // href синхронно с base (решение S0): VitePress не переписывает head-ссылки.
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/geodoc/favicon.svg' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/geodoc/favicon.png' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/geodoc/apple-touch-icon.png' }],
   ],
 
   // FR-9: og-теги на каждой странице (официальный паттерн VitePress — transformPageData)
