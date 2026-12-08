@@ -99,12 +99,19 @@
 }
 
 /* «Vibrancy»: матовое стекло на плавающих панелях. */
-.VPNavBar,
 .VPNavScreen,
 .VPLocalNav,
 .VPSidebar {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Навбар — блюр без saturate: saturate(180%) сдвигал цвет стеклянной
+   .content-зоны относительно сплошной .title (шов #202024 vs #202027 на
+   стыке). Блюр оставляем для vibrancy, цвет теперь совпадает с --vp-c-bg. */
+.VPNavBar {
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
 .VPBackdrop,
