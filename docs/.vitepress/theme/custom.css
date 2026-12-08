@@ -517,6 +517,29 @@ textarea:focus-visible,
   outline: none;
 }
 
+/* Overlay-скроллбар macOS наезжает на пункты: резервируем жёлоб справа и
+   рисуем тонкий скруглённый полноупрозрачный thumb вместо дефолтного. */
+.VPLocalSearchBox .results {
+  padding-right: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 140, 150, 0.35) transparent;
+}
+
+.VPLocalSearchBox .results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.VPLocalSearchBox .results::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.VPLocalSearchBox .results::-webkit-scrollbar-thumb {
+  background: rgba(140, 140, 150, 0.35);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
 /* !important обязан: тема вешает color на .titles с !important;
    при обеих !important решает специфичность — удвоенный класс её выигрывает. */
 .VPLocalSearchBox .result.selected .titles.titles,
