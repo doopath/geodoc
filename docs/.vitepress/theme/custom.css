@@ -632,10 +632,12 @@ textarea:focus-visible,
   font-weight: 600;
 }
 
-/* Оглавление страницы — те же пилюли; вложенные сохраняют отступ 13px. */
+/* Оглавление страницы — те же пилюли; вложенные сохраняют отступ 13px.
+   Правый margin положительный: у темы .content padding-right: 0, и симметричный
+   отрицательный margin выталкивал пилюлю на 8px за правый край панели. */
 .VPDocAsideOutline .outline-link {
   padding: 0 8px;
-  margin: 2px -8px;
+  margin: 2px 8px 2px -8px;
   border-radius: 6px;
 }
 
