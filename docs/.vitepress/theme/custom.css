@@ -198,6 +198,79 @@
   margin-top: 0;
 }
 
+/* Схемы практики (SPEC 4.5.1, блок 7): SVG-графики GdScheme вместо ASCII-арта. */
+.gd-scheme {
+  margin: 0.75rem 0;
+  padding: 0.5rem;
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+
+.gd-scheme svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gd-scheme-grid line {
+  stroke: var(--gd-border);
+  stroke-width: 1;
+}
+
+.gd-scheme-axis line {
+  stroke: var(--vp-c-text-2);
+  stroke-width: 1.2;
+}
+
+.gd-scheme-axis polygon {
+  fill: var(--vp-c-text-2);
+}
+
+.gd-scheme-tick text {
+  fill: var(--vp-c-text-2);
+  font-size: 10.5px;
+}
+
+.gd-scheme-axis-title {
+  fill: var(--vp-c-text-2);
+  font-size: 11px;
+}
+
+.gd-scheme-line {
+  fill: none;
+  stroke: var(--gd-accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.gd-scheme-point {
+  fill: var(--gd-accent);
+  stroke: var(--vp-c-bg-soft);
+  stroke-width: 1;
+}
+
+.gd-scheme-label {
+  fill: var(--vp-c-text-1);
+  font-size: 11.5px;
+  font-weight: 600;
+  /* halo: подпись не теряется на линии профиля/контура */
+  paint-order: stroke;
+  stroke: var(--vp-c-bg-soft);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.gd-scheme-edge {
+  fill: var(--vp-c-text-1);
+  font-size: 11px;
+  /* halo: подпись читается поверх линии */
+  paint-order: stroke;
+  stroke: var(--vp-c-bg-soft);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 /* Генератор задач практики (SPEC S12): контролы, пустое состояние, эталонный ответ. */
 .gd-gen-controls {
   display: flex;

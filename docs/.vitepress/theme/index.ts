@@ -3,6 +3,7 @@ import { useData } from 'vitepress'
 // Без веб-шрифтов темы: системный стек по SPEC 7.2 (macOS-стиль, без Google Fonts).
 import DefaultTheme from 'vitepress/theme-without-fonts'
 import PracticeGenerator from './practice/PracticeGenerator.vue'
+import GdScheme from './practice/GdScheme.vue'
 import NotFoundRu from './NotFound.vue'
 import './custom.css'
 
@@ -29,5 +30,6 @@ export default {
   Layout,
   enhanceApp({ app }) {
     app.component('PracticeGenerator', PracticeGenerator)
+    app.component('GdScheme', GdScheme)
   },
 }
